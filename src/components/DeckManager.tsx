@@ -20,6 +20,7 @@ import {
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import AnalyticsModal from "./AnalyticsModal";
+import AiGenerateModal from "./AiGenerateModal";
 import { useRouter } from "next/navigation";
 import { extractDeckTags, exportRetentionCSV } from "@/lib/exportRetentionCSV";
 
@@ -44,6 +45,8 @@ export default function DeckManager({
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const [isSpeedRunOpen, setIsSpeedRunOpen] = useState(false);
   const [isShopOpen, setIsShopOpen] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [aiTargetDeckId, setAiTargetDeckId] = useState<string | null>(null);
   const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
@@ -353,6 +356,18 @@ export default function DeckManager({
             <Play size={14} className="fill-current" />
             <span>{totalDueAll > 0 ? `Estudar Fila Completa (${totalDueAll})` : "Estudo Livre"}</span>
           </Link>
+
+          <button
+            onClick={() => {
+              setAiTargetDeckId(null);
+              setIsAiModalOpen(true);
+            }}
+            className="btn-saas-secondary flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 font-semibold"
+            title="Gerar flashcards automaticamente a partir de texto com IA"
+          >
+            <Sparkles size={14} className="text-emerald-500" />
+            <span>Gerar com IA</span>
+          </button>
 
           <button
             onClick={() => setIsModalOpen(true)}
@@ -765,6 +780,16 @@ export default function DeckManager({
                         </Link>
                         <button
                           onClick={() => {
+                            setAiTargetDeckId(deck.id);
+                            setIsAiModalOpen(true);
+                          }}
+                          className="btn-saas-secondary py-1 px-2 text-emerald-600 dark:text-emerald-400 hover:text-emerald-500"
+                          title="Gerar Flashcards com IA para este baralho"
+                        >
+                          <Sparkles size={13} />
+                        </button>
+                        <button
+                          onClick={() => {
                             setSelectedDeckId(deck.id);
                             setIsCardModalOpen(true);
                           }}
@@ -931,6 +956,19 @@ export default function DeckManager({
                         transition={{ duration: 0.12 }}
                         className="absolute right-0 bottom-full mb-2 w-52 bg-surface border border-border rounded-xl shadow-lg z-30 p-1 space-y-0.5"
                       >
+                        {/* Gerar com IA */}
+                        <button
+                          onClick={() => {
+                            setActiveMenuDeckId(null);
+                            setAiTargetDeckId(deck.id);
+                            setIsAiModalOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-foreground hover:bg-muted/20 rounded-lg transition-colors text-left"
+                        >
+                          <Sparkles size={14} className="text-emerald-500" />
+                          <span>Gerar cards com IA</span>
+                        </button>
+
                         {/* Somar cards com .APKG */}
                         <label className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-foreground hover:bg-muted/20 rounded-lg cursor-pointer transition-colors">
                           <Upload size={14} className="text-emerald-500" />
@@ -1271,6 +1309,17 @@ export default function DeckManager({
         onClose={() => setIsShopOpen(false)}
         currentXp={currentXp}
         onXpChange={(newXp) => setCurrentXp(newXp)}
+      />
+
+      {/* ═══════════ MODAL: AI GENERATE CARDS ═══════════ */}
+      <AiGenerateModal
+        isOpen={isAiModalOpen}
+        onClose={() => {
+          setIsAiModalOpen(false);
+          setAiTargetDeckId(null);
+        }}
+        decks={decks}
+        defaultDeckId={aiTargetDeckId}
       />
 
       {/* ═══════════ MODAL: EDIT DECK ═══════════ */}
