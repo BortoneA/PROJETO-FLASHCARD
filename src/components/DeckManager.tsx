@@ -53,6 +53,7 @@ export default function DeckManager({
   const [importingDeckId, setImportingDeckId] = useState<string | null>(null);
   const [editingDeck, setEditingDeck] = useState<any | null>(null);
   const [activeMenuDeckId, setActiveMenuDeckId] = useState<string | null>(null);
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState<boolean>(false);
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [sortBy, setSortBy] = useState<"recent" | "cards" | "due" | "alpha">("recent");
@@ -79,10 +80,14 @@ export default function DeckManager({
       if (!target.closest("[data-deck-menu]")) {
         setActiveMenuDeckId(null);
       }
+      if (!target.closest("[data-export-menu]")) {
+        setIsExportMenuOpen(false);
+      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveMenuDeckId(null);
+        setIsExportMenuOpen(false);
       }
     };
     window.addEventListener("click", handleGlobalClick);
@@ -347,97 +352,149 @@ export default function DeckManager({
           </div>
         </div>
 
-        {/* Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-border mt-4">
-          <Link
-            href="/study/all"
-            className="btn-saas-primary flex items-center gap-2"
-          >
-            <Play size={14} className="fill-current" />
-            <span>{totalDueAll > 0 ? `Estudar Fila Completa (${totalDueAll})` : "Estudo Livre"}</span>
-          </Link>
+        {/* Action Toolbar — Structured into Creation/Study vs. Utilities */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-4 border-t border-border mt-4">
+          {/* Primary Action Cluster */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/study/all"
+              className="btn-saas-primary flex items-center gap-2"
+            >
+              <Play size={13} className="fill-current" />
+              <span>{totalDueAll > 0 ? `Estudar Fila (${totalDueAll})` : "Estudo Livre"}</span>
+            </Link>
 
-          <button
-            onClick={() => {
-              setAiTargetDeckId(null);
-              setIsAiModalOpen(true);
-            }}
-            className="btn-saas-secondary flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 font-semibold"
-            title="Gerar flashcards automaticamente a partir de texto com IA"
-          >
-            <Sparkles size={14} className="text-emerald-500" />
-            <span>Gerar com IA</span>
-          </button>
+            <button
+              onClick={() => {
+                setAiTargetDeckId(null);
+                setIsAiModalOpen(true);
+              }}
+              className="btn-saas-secondary flex items-center gap-1.5 font-medium hover:border-emerald-500/40"
+              title="Gerar flashcards a partir de texto com IA"
+            >
+              <Sparkles size={13} className="text-emerald-500" />
+              <span>Gerar com IA</span>
+            </button>
 
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="btn-saas-secondary flex items-center gap-1.5"
-          >
-            <Plus size={14} strokeWidth={2.5} />
-            <span>Novo Baralho</span>
-          </button>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="btn-saas-secondary flex items-center gap-1.5"
+            >
+              <Plus size={13} strokeWidth={2.5} />
+              <span>Novo Baralho</span>
+            </button>
 
-          <label className="btn-saas-secondary flex items-center gap-1.5 cursor-pointer">
-            {isImporting && !importingDeckId ? (
-              <Loader2 size={14} className="animate-spin text-emerald-500" />
-            ) : (
-              <Upload size={14} />
-            )}
-            <span>{isImporting && !importingDeckId ? "Importando..." : "Importar .APKG"}</span>
-            <input
-              type="file"
-              accept=".apkg,application/zip,application/x-zip-compressed,application/octet-stream"
-              className="hidden"
-              onChange={(e) => handleImportApkg(e)}
-              disabled={isImporting}
-            />
-          </label>
+            <label className="btn-saas-secondary flex items-center gap-1.5 cursor-pointer">
+              {isImporting && !importingDeckId ? (
+                <Loader2 size={13} className="animate-spin text-emerald-500" />
+              ) : (
+                <Upload size={13} />
+              )}
+              <span>{isImporting && !importingDeckId ? "Importando..." : "Importar .APKG"}</span>
+              <input
+                type="file"
+                accept=".apkg,application/zip,application/x-zip-compressed,application/octet-stream"
+                className="hidden"
+                onChange={(e) => handleImportApkg(e)}
+                disabled={isImporting}
+              />
+            </label>
+          </div>
 
-          <button
-            onClick={() => setIsSpeedRunOpen(true)}
-            className="btn-saas-secondary flex items-center gap-1.5"
-            title="Desafio Relâmpago 60s"
-          >
-            <Zap size={14} className="text-amber-500" />
-            <span>Desafio 60s</span>
-          </button>
+          {/* Secondary Utilities & Export Cluster */}
+          <div className="flex items-center gap-1.5 self-start md:self-auto">
+            <button
+              onClick={() => setIsAnalyticsOpen(true)}
+              className="btn-saas-secondary h-8 px-2.5 flex items-center gap-1.5"
+              title="Métricas de Retenção e SRS"
+            >
+              <BarChart3 size={13} className="text-muted-foreground" />
+              <span className="hidden sm:inline">Métricas</span>
+            </button>
 
-          <button
-            onClick={() => setIsShopOpen(true)}
-            className="btn-saas-secondary flex items-center gap-1.5"
-            title="Loja de Recompensas de Maestria"
-          >
-            <Award size={14} className="text-purple-500" />
-            <span>Recompensas XP</span>
-          </button>
+            <button
+              onClick={() => setIsSpeedRunOpen(true)}
+              className="btn-saas-secondary h-8 px-2.5 flex items-center gap-1.5"
+              title="Desafio Relâmpago 60s"
+            >
+              <Zap size={13} className="text-amber-500" />
+              <span className="hidden sm:inline">60s</span>
+            </button>
 
-          <button
-            onClick={() => setIsAnalyticsOpen(true)}
-            className="btn-saas-secondary flex items-center gap-1.5"
-            title="Métricas de Retenção"
-          >
-            <BarChart3 size={14} className="text-blue-500" />
-            <span>Métricas</span>
-          </button>
+            <button
+              onClick={() => setIsShopOpen(true)}
+              className="btn-saas-secondary h-8 px-2.5 flex items-center gap-1.5"
+              title="Loja de Recompensas de Maestria"
+            >
+              <Award size={13} className="text-muted-foreground" />
+              <span className="hidden sm:inline">Loja</span>
+            </button>
 
-          <button
-            onClick={() => exportRetentionCSV({ decks, userProfile })}
-            className="btn-saas-secondary flex items-center gap-1.5"
-            title="Exportar Relatório Executivo CSV"
-          >
-            <Download size={14} className="text-emerald-500" />
-            <span className="hidden sm:inline">Exportar CSV</span>
-          </button>
+            {/* Export Popover Dropdown */}
+            <div className="relative" data-export-menu>
+              <button
+                onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
+                className="btn-saas-secondary h-8 px-2.5 flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                title="Opções de Exportação e Backup"
+              >
+                <Download size={13} />
+                <span className="hidden sm:inline">Exportar</span>
+                <ChevronDown size={11} className="opacity-60" />
+              </button>
 
-          <a
-            href="/api/export-apkg?deckId=all"
-            download
-            className="btn-saas-secondary flex items-center gap-1.5"
-            title="Exportar todos os baralhos em um arquivo .APKG compatível com o Anki"
-          >
-            <Download size={14} className="text-blue-500" />
-            <span className="hidden sm:inline">Backup .APKG (Anki)</span>
-          </a>
+              <AnimatePresence>
+                {isExportMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                    transition={{ duration: 0.12 }}
+                    className="absolute right-0 top-full mt-1.5 w-56 bg-surface border border-border rounded-xl shadow-xl z-30 p-1 space-y-0.5"
+                  >
+                    <a
+                      href="/api/export-apkg?deckId=all"
+                      download
+                      onClick={() => setIsExportMenuOpen(false)}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-foreground hover:bg-muted/15 rounded-lg transition-colors"
+                    >
+                      <Download size={13} className="text-emerald-500" />
+                      <div className="text-left">
+                        <span className="block font-semibold">Backup Anki (.APKG)</span>
+                        <span className="text-[10px] text-muted-foreground block">Todos os baralhos com fotos</span>
+                      </div>
+                    </a>
+
+                    <button
+                      onClick={() => {
+                        setIsExportMenuOpen(false);
+                        exportRetentionCSV({ decks, userProfile });
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-foreground hover:bg-muted/15 rounded-lg transition-colors text-left"
+                    >
+                      <Download size={13} className="text-blue-500" />
+                      <div>
+                        <span className="block font-semibold">Relatório (.CSV)</span>
+                        <span className="text-[10px] text-muted-foreground block">Excel, Numbers e Planilhas</span>
+                      </div>
+                    </button>
+
+                    <a
+                      href="/api/export-tsv?deckId=all"
+                      download
+                      onClick={() => setIsExportMenuOpen(false)}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-foreground hover:bg-muted/15 rounded-lg transition-colors"
+                    >
+                      <Download size={13} className="text-muted-foreground" />
+                      <div className="text-left">
+                        <span className="block font-semibold">Texto Tabulado (.TXT)</span>
+                        <span className="text-[10px] text-muted-foreground block">Formato Anki/TSV puro</span>
+                      </div>
+                    </a>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -445,47 +502,55 @@ export default function DeckManager({
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Metric 1: Due Cards */}
         <div className="card-saas p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
+          <div className="flex items-center justify-between text-muted-foreground/80 text-xs font-medium">
             <span>Para Revisão Hoje</span>
-            <Clock size={15} className="text-blue-500" />
+            <Clock size={14} className="text-muted-foreground/60" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               {totalDueAll}
             </span>
-            <span className="text-[11px] font-medium text-muted-foreground">
-              {totalDueAll > 0 ? "prioridade alta" : "tudo em dia"}
-            </span>
+            {totalDueAll > 0 ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium font-mono text-amber-600 dark:text-amber-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                alta prioridade
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium font-mono text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 size={12} />
+                em dia
+              </span>
+            )}
           </div>
         </div>
 
         {/* Metric 2: Streak */}
         <div className="card-saas p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Sequência de Consistência</span>
-            <Flame size={15} className="text-amber-500" />
+          <div className="flex items-center justify-between text-muted-foreground/80 text-xs font-medium">
+            <span>Consistência Ativa</span>
+            <Flame size={14} className="text-muted-foreground/60" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              {streak}
+              {streak}d
             </span>
-            <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-              {streak === 1 ? "dia consecutivo" : "dias consecutivos"}
+            <span className="text-[11px] font-mono text-muted-foreground">
+              {streak === 1 ? "dia seguido" : "dias seguidos"}
             </span>
           </div>
         </div>
 
         {/* Metric 3: Total Cards */}
         <div className="card-saas p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
+          <div className="flex items-center justify-between text-muted-foreground/80 text-xs font-medium">
             <span>Acervo Total</span>
-            <Layers size={15} className="text-emerald-500" />
+            <Layers size={14} className="text-muted-foreground/60" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
               {totalCardsAll}
             </span>
-            <span className="text-[11px] font-medium text-muted-foreground">
+            <span className="text-[11px] font-mono text-muted-foreground">
               em {decks.length} baralhos
             </span>
           </div>
@@ -493,11 +558,11 @@ export default function DeckManager({
 
         {/* Metric 4: Mastery Level */}
         <div className="card-saas p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Nível de Maestria</span>
-            <Crown size={15} className="text-purple-500" />
+          <div className="flex items-center justify-between text-muted-foreground/80 text-xs font-medium">
+            <span>Maestria SRS</span>
+            <Award size={14} className="text-muted-foreground/60" />
           </div>
-          <div className="mt-2">
+          <div className="mt-2.5">
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Nível {level}
@@ -506,9 +571,9 @@ export default function DeckManager({
                 {xp} XP
               </span>
             </div>
-            <div className="w-full bg-border h-1.5 rounded-full mt-2 overflow-hidden">
+            <div className="w-full bg-border h-1 rounded-full mt-2 overflow-hidden">
               <div
-                className="bg-purple-500 h-full transition-all duration-500"
+                className="bg-emerald-500 h-full transition-all duration-500"
                 style={{ width: `${levelProgress}%` }}
               />
             </div>
@@ -836,26 +901,30 @@ export default function DeckManager({
                       {deck.icon}
                     </div>
                     {deck.dueCardsCount > 0 ? (
-                      <span className="absolute right-3 top-3 px-2 py-0.5 bg-rose-500 text-white text-[10px] font-semibold font-mono uppercase tracking-wider rounded-md shadow-xs">
-                        {deck.dueCardsCount} para hoje
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 px-2 py-0.5 bg-surface/90 backdrop-blur-md border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-semibold font-mono rounded-md shadow-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        {deck.dueCardsCount} hoje
                       </span>
                     ) : (
-                      <span className="absolute right-3 top-3 px-2 py-0.5 bg-emerald-500 text-white text-[10px] font-semibold font-mono uppercase tracking-wider rounded-md shadow-xs">
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 px-2 py-0.5 bg-surface/90 backdrop-blur-md border border-border text-muted-foreground text-[10px] font-semibold font-mono rounded-md shadow-xs">
+                        <CheckCircle2 size={11} className="text-emerald-500" />
                         Em dia
                       </span>
                     )}
                   </div>
                 ) : (
                   <div className="p-4 sm:p-5 pb-0 flex items-start justify-between gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-muted/20 border border-border flex items-center justify-center text-xl shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-surface border border-border flex items-center justify-center text-lg shrink-0 shadow-2xs">
                       {deck.icon}
                     </div>
                     {deck.dueCardsCount > 0 ? (
-                      <span className="px-2 py-0.5 bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-mono font-semibold rounded-md">
-                        {deck.dueCardsCount} para hoje
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-[10px] font-mono font-medium rounded-md">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        {deck.dueCardsCount} hoje
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-mono font-semibold rounded-md">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-muted/10 border border-border/80 text-muted-foreground text-[10px] font-mono font-medium rounded-md">
+                        <CheckCircle2 size={11} className="text-emerald-500" />
                         Em dia
                       </span>
                     )}
@@ -864,21 +933,18 @@ export default function DeckManager({
 
                 {/* Deck Card Info */}
                 <div className="p-4 sm:p-5">
-                  <h3 className="font-semibold text-base text-foreground leading-snug line-clamp-1">
+                  <h3 className="font-semibold text-[15px] text-foreground leading-snug line-clamp-1">
                     {deck.title}
                   </h3>
                   <p className="text-xs text-muted-foreground line-clamp-2 mt-1 min-h-[32px] leading-relaxed">
                     {deck.description || "Sem descrição cadastrada."}
                   </p>
 
-                  {/* Metadata Chips */}
-                  <div className="flex items-center gap-2 mt-3 text-[11px] font-mono font-medium text-muted-foreground">
-                    <span className="px-2 py-0.5 rounded-md bg-muted/15 border border-border/60">
-                      {deck.totalCards} cards
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-muted/15 border border-border/60">
-                      {deck.newCardsCount} novos
-                    </span>
+                  {/* Metadata line */}
+                  <div className="flex items-center gap-2 mt-2.5 text-[11px] font-mono text-muted-foreground/80">
+                    <span>{deck.totalCards} cards</span>
+                    <span className="text-muted-foreground/40">•</span>
+                    <span>{deck.newCardsCount} novos</span>
                   </div>
 
                   {/* Deck Tags */}

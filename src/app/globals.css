@@ -332,6 +332,17 @@ body {
   overflow-x: hidden;
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+  letter-spacing: -0.012em;
+}
+
+/* Taste Skill Directives: Refined Swiss typography & strict edge alignment */
+input, textarea, select, button {
+  letter-spacing: inherit;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.022em;
 }
 
 /* Custom scrollbar */

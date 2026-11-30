@@ -31,15 +31,15 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
           {/* Brand Mark & Workspace Indicator */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-slate-900 to-slate-800 dark:from-white dark:to-slate-200 text-white dark:text-slate-950 flex items-center justify-center shadow-xs">
-              <Layers size={18} strokeWidth={2.2} />
+            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border border-slate-800 dark:border-slate-300 flex items-center justify-center shadow-2xs">
+              <Layers size={17} strokeWidth={2.2} />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="font-bold text-lg sm:text-xl tracking-tight text-foreground">
                 Kortex
               </span>
-              <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground bg-muted/15 dark:bg-muted/10 border border-border px-1.5 py-0.5 rounded-md hidden xs:inline">
-                Spaced Repetition
+              <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground/80 bg-muted/15 border border-border/80 px-1.5 py-0.5 rounded-md hidden xs:inline">
+                SRS Platform
               </span>
             </div>
           </div>

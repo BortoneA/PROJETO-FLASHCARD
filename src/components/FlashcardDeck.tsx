@@ -402,12 +402,9 @@ export default function FlashcardDeck({
             >
               {/* Header inside card: Status Pill + TTS */}
               <div className="flex items-center justify-between w-full pb-3 border-b border-border/60">
-                <span className={`text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
-                  !isFlipped
-                    ? "bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400"
-                    : "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                }`}>
-                  {!isFlipped ? "Pergunta" : "Resposta"}
+                <span className="text-[11px] font-mono font-medium uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${!isFlipped ? "bg-primary" : "bg-emerald-500"}`} />
+                  <span>{!isFlipped ? "Pergunta" : "Resposta"}</span>
                 </span>
 
                 <button
